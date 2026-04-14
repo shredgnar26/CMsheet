@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Workout Tracker</title>
+<style>
+  body { font-family: Arial; padding: 20px; max-width: 800px; margin: auto; }
+  h2 { margin-top: 30px; }
+  input { width: 60px; margin-right: 10px; }
+  .row { margin-bottom: 10px; }
+  .last { color: gray; font-size: 0.9em; }
+  button { margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h1>Workout Tracker</h1>
+
+<label>Week:
+  <select id="week"></select>
+</label>
+
+<div id="workout"></div>
+
+<button onclick="saveData()">Save</button>
+
+<script>
+const exercises = [
+  "Pull-ups",
+  "Push-ups",
+  "Dips",
+  "Squats"
+];
+
+const weekSelect = document.getElementById("week");
+for (let i = 1; i <= 12; i++) {
+  let opt = document.createElement("option");
+  opt.value = i;
+  opt.text = "Week " + i;
+  weekSelect.appendChild(opt);
+}
+
+weekSelect.addEventListener("change", loadWeek);
+
+function loadWeek() {
+  const week = weekSelect.value;
+  const container = document.getElementById("workout");
+  container.innerHTML = "";
+
+  const data = JSON.parse(localStorage.getItem("workout") || "{}");
+
+  exercises.forEach(ex => {
+    const row = document.createElement("div");
+    row.className = "row";
+
+    const current = data[week]?.[ex] || "";
+    const last = data[week - 1]?.[ex] || "-";
+
+    row.innerHTML = `
+      <strong>${ex}</strong><br>
+      Reps: <input id="${ex}" value="${current}">
+      <span class="last">Last: ${last}</span>
+    `;
+
+    container.appendChild(row);
+  });
+}
+
+function saveData() {
+  const week = weekSelect.value;
+  let data = JSON.parse(localStorage.getItem("workout") || "{}");
+
+  if (!data[week]) data[week] = {};
+
+  exercises.forEach(ex => {
+    const val = document.getElementById(ex).value;
+    data[week][ex] = val;
+  });
+
+  localStorage.setItem("workout", JSON.stringify(data));
+  alert("Saved");
+}
+
+loadWeek();
+</script>
+
+</body>
+</html>
